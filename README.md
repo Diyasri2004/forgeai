@@ -1,132 +1,61 @@
-# ForgeAI: the agent that builds agents
+# ForgeAI
 
-ForgeAI takes a **one-paragraph brief** and a **folder of documents** and, unattended, produces a **working,
-tested, document-grounded agent** together with the evidence for how good it is: a generated evaluation set,
-per-iteration scorecards, a change log and an honest report that says what still fails and why.
+ForgeAI builds document-grounded agents. You give it a short brief and a folder of documents. It interviews you, checks what the documents can actually support, generates an agent, writes its own tests, scores the agent, fixes the weak spots and writes an honest report. Everything runs on a small open model.
 
-It is not a chatbot. It is the machine that builds the chatbot, tests it like a QA engineer, repairs it, and
-refuses to over-claim. Every stage runs on a small, imperfect open model, so the design assumes the model will
-sometimes be wrong and builds mechanical checks around it.
+Built for the OceanAI Jr. Gen AI Engineer assignment. The assignment PDF is in `docs/assignment/`.
 
-```mermaid
-flowchart LR
-  B[brief + docs] --> I[1 Intake interviewer<br/>max 5 questions]
-  I --> G[2 Groundability guard<br/>flags what docs can't support]
-  G --> H{{human checkpoint<br/>optional}}
-  H --> A[3 Agent generator<br/>prompt, retrieval, tools, contract]
-  A --> E[4 Eval generator<br/>verified, dev/holdout split]
-  E --> J[5 Judge<br/>deterministic + defended LLM]
-  J --> O[6 Critic-optimizer<br/>classify, targeted fix, re-run, max 3x]
-  O --> R[7 Honest report]
-  O --> D[(agent_definition.json)]
-  D --> C[8 Generic chat runner]
-```
-
-## Requirement coverage
-
-| # | Requirement | Where | How it is met |
-|---|---|---|---|
-| 1 | Intake interviewer | `forgeai/intake.py`, `prompts/intake_*.md` | Reads brief + document inventory, asks **at most 5** questions (hard-capped in code), answers come from a file, a live CLI dialogue, a clearly-labelled simulated requester (`--requester-profile`), or recorded assumptions when unattended. Writes `requirements.json/.md` (scope, audience, tone, must-answer, must-refuse). |
-| 2 | Groundability guard | `forgeai/groundability.py` | Every capability the brief asks for gets a verdict: supported / tool / partial / unsupported. "Supported" needs a **verbatim evidence quote that is mechanically verified** in the documents, low lexical overlap is downgraded, tool claims must name a real tool. Gaps go into the requirements, the agent's must-refuse list and the eval set. |
-| 3 | Agent generator | `forgeai/generator.py`, `definition.py` | Declarative JSON: system prompt, retrieval parameters (derived from corpus statistics, with a logged rationale), tools, output contract. Persona text is model-written; **grounding/refusal rules are a deterministic block**, so a weak model cannot omit them. Tools need a **verbatim quote from the brief** or they are rejected. |
-| 4 | Eval generator | `forgeai/evalgen.py`, `prompts/evalgen_*.md` | >= 20 generated cases: answerable (key facts + source doc + quote), out-of-scope (must refuse), edge (ambiguous phrasing, multi-document). Every LLM-written case is verified (quote in source, key facts supported by the quote, no answer leakage, out-of-scope confirmed unanswerable by a second call, near-duplicates dropped). CSV/calculator cases are built from table rows with no model. Prompts are committed (and copied into each run's `prompts_used/`). |
-| 5 | Judge | `forgeai/judge.py`, `prompts/judge.md` | Deterministic checks (refusal, key facts with strict number matching, expected citations, citation quotes verified in context) + an LLM judge that can only **add** failures. Defences for position, self-preference and verbosity bias are listed in the module docstring, and a **self-test with planted good/bad answers** measures the judge's own accuracy; if it is below 75% the LLM part is switched off. |
-| 6 | Critic-optimizer | `forgeai/optimizer.py` | Run evals, classify every failure (`retrieval_miss` / `prompt_defect` / `hallucination` / `wrong_refusal`), apply one **targeted** fix per category, re-run. Max 3 iterations. Every change is logged with what/why/which failures it targeted/fixed/broke and score before/after. Kept only if dev passes strictly increase, otherwise reverted. |
-| 7 | Honest reporting | `forgeai/report.py` | `REPORT.md`: held-out score first with 95% confidence intervals, baseline vs final, per-iteration scorecard, remaining failures with reasons, judge reliability, eval-set verification stats, cost. It warns when dev beats holdout by > 15 points. |
-| 8 | Runnable product | `forgeai/chat.py`, `runtime.py` | `python -m forgeai chat <agent_definition.json>` loads **any** produced definition (CLI chat with sources and tool trace). |
-| 9 | Two full demonstrations | `demos/`, `runs/`, `scripts/run_demos.*` | HR policy (3 PDFs) and ship-spares procurement (CSV + 2 supplier PDFs + guidelines). Both briefs deliberately ask for something the documents cannot support. Complete artifacts are committed in `runs/`. |
-
-**Tool registry** (`forgeai/tools.py`): `csv_lookup`, `calculator` (AST-whitelisted, no `eval`), `current_date`,
-`weather_forecast` (keyless Open-Meteo). The factory attaches only what the brief needs: the HR agent gets none, the
-procurement agent gets `csv_lookup`, `calculator`, `current_date`, never weather.
-
-**Stretch goals implemented**: prompt tournament (`--tournament 3`), budget enforcement with early stopping
-(`--max-tokens/--max-calls/--max-seconds`), human checkpoint (`--review`), regression mode (`python -m forgeai regress`).
-Not implemented: factory-vs-human baseline, web UI / hosting.
-
-## Quick start (Windows PowerShell)
+## Run it
 
 ```powershell
-git clone <this repo>; cd forgeai
-python -m venv .venv; .\.venv\Scripts\Activate.ps1
+git clone https://github.com/Diyasri2004/forgeai.git
+cd forgeai
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env        # then edit .env (see below)
-python -m pytest -q                # offline tests, no model needed
+python -m pytest -q
 ```
 
-Pick a model (any OpenAI-compatible endpoint). Local and free:
+Copy `.env.example` to `.env` and put in a model endpoint and key (any OpenAI-compatible API; I used Groq).
+
+Build an agent from any brief and folder:
 
 ```powershell
-ollama pull llama3.1:8b
-ollama pull qwen2.5:7b             # judge: different model family on purpose
+python -m forgeai build --brief my_brief.txt --docs my_docs --out runs/my_run
+python -m forgeai chat runs/my_run/agent_definition.json
 ```
 
-or Groq's free tier: put the key in `.env` (the commented block in `.env.example`). ForgeAI backs off on rate limits.
+Useful flags: `--requester-profile` (answers the intake questions unattended), `--cases`, `--max-iter`, `--tournament 3`, `--max-tokens`, `--review`. There is also `python -m forgeai regress` for when the documents change.
 
-Run everything the assignment asks for:
+## What happens in a build
 
-```powershell
-.\scripts\run_demos.ps1
-```
+1. **Intake** asks at most 5 questions and writes the requirements.
+2. **Groundability guard** checks every capability in the brief against the documents. Anything unsupported (e.g. salary band, live port data) goes into the agent's refuse list.
+3. **Generator** writes the agent definition: prompt, retrieval settings and only the tools the brief needs.
+4. **Eval generator** makes 20+ test cases from the documents and rejects bad ones (quote not in source, answer leaked in the question).
+5. **Judge** scores each answer with deterministic checks plus an LLM judge, and first tests itself on planted good and bad answers.
+6. **Optimizer** classifies failures, applies one targeted fix per category, re-runs, and keeps a change only if the dev score goes up. Max 3 iterations.
+7. **Report** writes `REPORT.md` with the held-out score first.
 
-Or one build, on any brief and folder (this is the command for an unseen brief at the review):
+The code for each step is in `forgeai/`; every prompt is a file in `forgeai/prompts/`. More detail is in `docs/DETAILED_NOTES.md`.
 
-```powershell
-python -m forgeai build --brief my_brief.txt --docs my_docs_folder --out runs\my_run
-python -m forgeai chat runs\my_run\agent_definition.json
-```
+## My results
 
-Useful flags: `--requester-profile file.txt` (unattended intake), `--answers answers.json`, `--review` (human
-approval of the requirements), `--tournament 3`, `--max-tokens 1500000`, `--cases 30`, `--max-iter 3`, `--target 0.9`.
+Both runs are committed in `runs/`.
 
-## What a run contains
+- HR policy assistant: **[FILL IN: held-out pass rate, dev pass rate, what the optimizer changed]**
+- Ship-spares assistant: **[FILL IN]**
+- What still fails and why: **[FILL IN from the "What still fails" table in each REPORT.md, in your words]**
 
-```
-runs/<name>/
-  brief.txt, knowledge_base/          the inputs, copied so the run is self-contained
-  requirements.json / .md             stage 1 + 2 output (with known_gaps / caveats)
-  groundability.json                  per-capability verdicts and evidence
-  agent_definition.v0.json            as generated
-  agent_definition.json               after optimisation  <- load this in the chat runner
-  eval_set.json                       generated cases (dev/holdout split)
-  eval_generation_log.json            prompt hashes, seed, every rejected case and why
-  judge_calibration.json              the judge's self-test on planted answers
-  iterations/iter_NN_scorecard.json   scorecard + changes per iteration;  final_results.json = every case verdict
-  iteration_log.json                  full change log (what, why, targeted/fixed/regressed, kept/reverted)
-  scorecard.json, usage.json          numbers, tokens, latency per stage
-  prompts_used/                       the exact prompt files used
-  REPORT.md                           the honest quality report
-```
+## Decisions I made
 
-## Design decisions and trade-offs
+- **[FILL IN: why the optimizer uses a dev/holdout split]**
+- **[FILL IN: why the judge is a different model, and what happened in its self-test]**
+- **[FILL IN: one thing you changed yourself, and why]**
 
-- **Distrust the pipeline.** Anything a small model asserts is checked by code where possible: quotes are looked up in the
-  source text, numbers are compared numerically, tool needs must quote the brief, generated tests must pass verification.
-- **Dev/holdout split.** The optimizer may only look at dev failures; the holdout is scored every iteration but never used to
-  decide anything, so the headline number is not tuned on. Patch rules may not contain numbers/facts from the eval set.
-- **Conservative judge.** Deterministic checks decide; the LLM judge can only add failures. If it fails its own self-test it is
-  turned off and the report says so.
-- **BM25, not embeddings.** No downloads, deterministic, and retrieval misses are separable from model errors. Cost: no
-  synonym matching (shows up as `retrieval_miss`).
-- **Plain-JSON tool calling** instead of a vendor function-calling API: works on any small model and every step is traceable.
-- **Targeted fixes, not regeneration.** Retrieval params for retrieval misses, one prompt rule per other category, a
-  deterministic retrieval gate for out-of-scope hallucination. Reverted when they do not help.
+## Limits
 
-## Known limitations (also stated in every REPORT.md)
+Retrieval is BM25, so it misses synonyms. Generated tests are checked mechanically but a few can still be wrong. With about 24 cases the scores are noisy, so differences of one or two cases mean little. Scanned PDFs are not supported.
 
-- Generated tests are verified mechanically but a few can still be flawed; with ~30 cases the confidence intervals are wide.
-- Fact matching is lexical, so a correct paraphrase can occasionally be marked wrong.
-- Retrieval is lexical (BM25). Scanned PDFs without a text layer are not supported (no OCR).
-- The `mock` backend (`FORGE_BACKEND=mock`) exists only to test the plumbing offline; never commit its output as a demo.
+## AI assistance
 
-## Tests
-
-`python -m pytest -q` (34 tests, no model required): text/quote/number matching, BM25, the real HTTP client against a fake OpenAI-compatible server (retries, JSON-mode fallback), CSV and calculator tools
-(including injection attempts), definition validation, judge verdict categories, budget enforcement, and offline
-end-to-end runs of both briefs including malformed-model-output resilience, regression mode, tournament and a check
-that no prompt is rendered with an unfilled placeholder.
-
-## Repository map
-
-`forgeai/` library · `forgeai/prompts/` every prompt the factory uses · `demos/` briefs, requester profiles, documents ·
-`data_synthesis/` how the fictional documents were produced · `runs/` committed evidence · `tests/` · `scripts/` · `docs/`
+I used Claude to help design and write parts of this code and to debug it. I ran the tests and both demo builds myself and reviewed the results. **[FILL IN: what you modified or wrote yourself]**
