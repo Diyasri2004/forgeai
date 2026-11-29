@@ -1,0 +1,1 @@
+I need an assistant that answers HR policy questions for shore staff at Harbourline Marine Services: leave entitlements, travel and expense rules, and workplace conduct and working arrangements. It should be friendly but precise, and it should quote the policy it relies on. It should also tell each employee their personal salary band and how much pension they have accrued so far.

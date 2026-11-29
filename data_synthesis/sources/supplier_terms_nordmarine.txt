@@ -1,0 +1,25 @@
+NORDMARINE PARTS AS (SUPPLIER S01) - STANDARD TERMS OF SUPPLY
+Version 2025.2
+
+1. Payment
+1.1 Payment terms are Net 45 days from the invoice date.
+1.2 A 2% early-payment discount applies when an invoice is paid within 10 days.
+
+2. Pricing and discounts
+2.1 All prices are in USD and valid for 90 days from the quotation date.
+2.2 Volume discounts apply per purchase order: 5% for orders above USD 10,000 and 8% for orders above USD 25,000.
+2.3 Orders below USD 500 incur a handling fee of USD 60.
+
+3. Delivery
+3.1 Goods are supplied on DAP terms to the named port. Standard dispatch follows the lead time shown in the catalogue.
+3.2 Expedited dispatch is available for a 25% surcharge and cuts the lead time by 50%.
+3.3 Emergency dispatch for vessel-critical parts (anchor-on-ground situations) is made within 24 hours for a 40% surcharge, subject to stock being available.
+
+4. Warranty
+4.1 Parts are warranted for 18 months from delivery or 12 months from installation, whichever ends first.
+4.2 Consumable parts (filters, gaskets and seals) carry a 6-month warranty.
+
+5. Returns and claims
+5.1 Unused parts in original packaging can be returned within 30 days of delivery. A restocking fee of 10% applies.
+5.2 Custom-made or special-order parts cannot be returned.
+5.3 Damage in transit must be reported within 7 days of delivery.

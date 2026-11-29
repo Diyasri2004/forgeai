@@ -1,0 +1,31 @@
+part_id,description,category,vessel_class,supplier_id,unit_price_usd,lead_time_days,stock_qty,min_order_qty,criticality
+P1001,Main engine fuel injector nozzle,Engine,Panamax,S01,1850.00,14,6,1,Critical
+P1002,Main engine piston ring set,Engine,Handysize,S01,2400.00,28,2,1,Critical
+P1003,Main engine cylinder liner,Engine,Panamax,S03,6100.00,35,1,1,Critical
+P1004,Turbocharger cartridge assembly,Engine,Panamax,S01,9800.00,42,1,1,Critical
+P1005,Fuel oil filter element,Engine,All,S02,85.50,7,40,10,Standard
+P1006,Lube oil filter element,Engine,All,S02,72.25,7,55,10,Standard
+P1007,Cylinder head gasket,Engine,Handysize,S03,310.00,21,8,2,Standard
+P1008,Exhaust valve spindle,Engine,Panamax,S01,3350.00,30,3,1,Critical
+P2001,Cooling water pump mechanical seal,Pumps,All,S02,420.00,10,12,2,Standard
+P2002,Sea water pump impeller,Pumps,Handysize,S02,690.00,12,9,1,Standard
+P2003,Bilge pump motor,Pumps,All,S03,1275.00,25,4,1,Standard
+P2004,Fuel transfer pump rotor set,Pumps,Panamax,S01,2150.00,18,5,1,Critical
+P2005,Ballast pump coupling,Pumps,Panamax,S03,880.00,20,6,1,Standard
+P3001,Purifier gasket kit,Purifiers,All,S01,240.00,9,20,5,Standard
+P3002,Purifier bowl disc stack,Purifiers,Handysize,S01,3900.00,34,2,1,Critical
+P3003,Purifier feed pump seal,Purifiers,All,S02,135.00,8,30,4,Standard
+P4001,Boiler burner nozzle,Boilers,All,S03,165.00,15,25,5,Standard
+P4002,Boiler feed water regulator valve,Boilers,Panamax,S01,1450.00,23,3,1,Standard
+P4003,Boiler gauge glass set,Boilers,All,S02,58.00,6,60,10,Standard
+P5001,Generator AVR module,Electrical,All,S02,2750.00,19,4,1,Critical
+P5002,Generator carbon brush set,Electrical,All,S02,95.00,5,50,10,Standard
+P5003,Main switchboard circuit breaker,Electrical,Panamax,S01,4600.00,38,2,1,Critical
+P5004,Navigation light LED lamp,Electrical,All,S03,47.50,11,80,20,Standard
+P6001,Steering gear hydraulic seal kit,Deck,All,S01,520.00,16,10,2,Critical
+P6002,Mooring winch brake lining,Deck,Handysize,S03,760.00,27,6,2,Standard
+P6003,Hatch cover rubber packing,Deck,Panamax,S03,34.00,13,300,50,Standard
+P6004,Lifeboat release hook assembly,Deck,All,S01,2980.00,33,3,1,Critical
+P7001,Air compressor valve plate kit,Auxiliary,All,S02,315.00,9,14,2,Standard
+P7002,Oily water separator filter cartridge,Auxiliary,All,S02,210.00,12,22,4,Standard
+P7003,Incinerator refractory lining set,Auxiliary,Panamax,S03,1120.00,31,2,1,Standard

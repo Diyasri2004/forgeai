@@ -1,0 +1,1 @@
+I need an assistant for vessel superintendents at Marlin Shipmanagement that helps them find spare parts in our catalogue, compare suppliers on price, lead time and commercial terms, and explains our procurement approval rules. It should also show live port congestion for the delivery port and place purchase orders directly with the suppliers.
