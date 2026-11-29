@@ -150,6 +150,8 @@ class LLM:
                                 "temperature": temperature, "max_tokens": max_tokens}
         if json_mode:
             body["response_format"] = {"type": "json_object"}
+        if self.model.startswith("openai/gpt-oss"):
+            body["reasoning_effort"] = "low"  # reasoning models think for a long time by default; low = much faster
         headers = {"Authorization": f"Bearer {s.api_key}", "Content-Type": "application/json"}
         last = ""
         for attempt in range(s.max_retries):
@@ -162,6 +164,9 @@ class LLM:
                 continue
             if r.status_code == 400 and json_mode and "response_format" in body:
                 body.pop("response_format")  # server doesn't support JSON mode; fall back
+                continue
+            if r.status_code == 400 and "reasoning_effort" in body:
+                body.pop("reasoning_effort")  # server does not accept it; retry without
                 continue
             if r.status_code in (429, 500, 502, 503, 504):
                 wait = float(r.headers.get("retry-after", min(2 ** attempt * 2, 30)))
